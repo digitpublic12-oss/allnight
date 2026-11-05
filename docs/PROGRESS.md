@@ -217,7 +217,7 @@
 - 미검증: 실제로 확인함, 숨기기·되살리기, 장소 편집 저장, 반려 (S5에서 확인)
 - 제외: 날짜별 예외 편집, 사진, 리뷰·카테고리·태그 관리 화면
 
-#### S5 점검·배포 — 진행 중
+#### S5 점검·배포 — 완료
 
 - 기능 시험(사용자): 실제로 확인함·숨기기·반려 확인. 되살리기·편집 저장은 미검증 ("(테스트)" 장소는 숨김 상태로 남아 있음)
 - 보안 시험: 방문자 11개·회원 10개 모두 막힘, 제보 API 거부 시험 통과 → `docs/TEST.md` (핸드북 9단계 산출물)
@@ -227,6 +227,9 @@
   - 공개값 3개는 `web/.env.production`에 넣어 저장소로 관리 (대시보드 Builds 변수에 의존하지 않음)
   - Turnstile 위젯 허용 주소 확인: `allnight.digitpublic12.workers.dev`, `localhost`
 - 배포 주소: https://allnight.digitpublic12.workers.dev
+- 배포: `feat/auth-submissions` → `main` fast-forward 후 push (`9ac980e..26332c5`). Workers Builds 성공(대기 약 1분 + 빌드 약 3분)
+- 배포 확인: `/`·`/admin`·`/submit`·`/place/ID` 모두 200, 제보 API가 Turnstile 없는 요청 거부, 화면 우측 상단 [장소 제보]·[로그인] 표시
+- 미검증: 배포 주소에서 실제 로그인·제보 제출·관리자 승인 (사용자 확인 필요)
 
 ### 10. 카카오 지도 연결 — 구현 완료, 검증 대기 (브랜치 `feat/kakao-map`)
 
