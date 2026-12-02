@@ -4,20 +4,13 @@ import TopMenu from "./TopMenu";
 import styles from "./AppShell.module.css";
 
 // `/`와 `/place/:placeId`가 같은 화면을 쓴다. 어떤 패널을 보일지는 SearchPanel이 주소를 보고 정한다.
+// 데스크톱은 왼쪽 패널 + 지도, 1024px 미만(모바일)은 지도 + 아래 바텀시트 (DESIGN.md §4).
 export default function AppShell() {
   return (
-    <>
-      <main className={styles.shell}>
-        <KakaoMap />
-        <SearchPanel />
-        <TopMenu />
-      </main>
-      <div className={styles.unsupported} role="alert">
-        <p>
-          ALLNIGHT는 1024px 이상의 데스크톱 환경에 최적화되어 있습니다.
-          <br />더 넓은 화면에서 이용해주세요.
-        </p>
-      </div>
-    </>
+    <main className={styles.shell}>
+      <KakaoMap />
+      <SearchPanel />
+      <TopMenu />
+    </main>
   );
 }

@@ -57,3 +57,17 @@
   white-space: nowrap;
   box-shadow: var(--shadow-float);
 }
+
+/* 모바일: 지도 위 남는 영역(위쪽 40%)의 가운데 기준으로 배치. 오른쪽 위 메뉴와 겹치지 않게 내린다. */
+@media (max-width: 1023px) {
+  .areaSearch {
+    top: 64px;
+    left: 50%;
+  }
+
+  .notice {
+    top: 20%;
+    left: 50%;
+    padding: 0 var(--space-4);
+  }
+}
