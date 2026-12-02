@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, type PointerEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { setMapPlaces } from "@/features/map/mapStore";
 import PlaceDetailPanel from "@/features/place/PlaceDetailPanel";
 import { goBack, navigate } from "@/features/shell/navigation";
@@ -64,6 +64,9 @@ export default function SearchPanel() {
   const [result, setResult] = useState<ResultState>({ state: "loading" });
   const [retryCount, setRetryCount] = useState(0);
   const latestRequest = useRef(0);
+  const startSliderRef = useRef<HTMLInputElement>(null);
+  const endSliderRef = useRef<HTMLInputElement>(null);
+  const [activeThumb, setActiveThumb] = useState<"start" | "end">("start");
   // 상세·제보 화면은 별도 페이지 이동 없이 같은 패널에서 전환하고 주소만 바꾼다 (SITEMAP.md §1).
   // 주소에서 화면을 읽으므로 브라우저 뒤로/앞으로 가기와 새로고침이 그대로 동작한다.
   const view = viewFromPath(usePathname());
@@ -105,12 +108,45 @@ export default function SearchPanel() {
   }
 
   function changeStart(value: number) {
-    setStart(value);
-    if (mode === "range" && end <= value) setEnd(Math.min(value + 1, MAX_SLOT));
+    if (mode === "range") {
+      setStart(Math.min(value, end - 1));
+    } else {
+      setStart(value);
+    }
   }
 
   function changeEnd(value: number) {
     setEnd(Math.max(value, start + 1));
+  }
+
+  function switchToRangeMode() {
+    setMode("range");
+    // 시간 구간은 최소 30분(1칸) 이상이어야 하므로, 07:00(끝)에 있으면 시작을 1칸 앞으로 당긴다.
+    if (start >= MAX_SLOT) {
+      setStart(MAX_SLOT - 1);
+      setEnd(MAX_SLOT);
+    } else if (end <= start) {
+      setEnd(start + 1);
+    }
+  }
+
+  function handleTrackPointerDown(e: PointerEvent<HTMLDivElement>) {
+    if (e.target instanceof HTMLInputElement) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const thumbRadius = 8;
+    const usableWidth = Math.max(rect.width - thumbRadius * 2, 1);
+    const ratio = Math.min(Math.max((e.clientX - rect.left - thumbRadius) / usableWidth, 0), 1);
+    const clickedSlot = Math.round(ratio * MAX_SLOT);
+
+    if (clickedSlot <= start || (clickedSlot < end && clickedSlot - start <= end - clickedSlot)) {
+      setActiveThumb("start");
+      changeStart(clickedSlot);
+      startSliderRef.current?.focus();
+    } else {
+      setActiveThumb("end");
+      changeEnd(clickedSlot);
+      endSliderRef.current?.focus();
+    }
   }
 
   function resetFilters() {
@@ -195,10 +231,7 @@ export default function SearchPanel() {
               <button
                 type="button"
                 aria-pressed={mode === "range"}
-                onClick={() => {
-                  setMode("range");
-                  if (end <= start) setEnd(Math.min(start + 1, MAX_SLOT));
-                }}
+                onClick={switchToRangeMode}
               >
                 시간 구간
               </button>
@@ -225,31 +258,65 @@ export default function SearchPanel() {
             )}
           </p>
 
-          <label className={styles.sliderRow}>
-            <span className="visually-hidden">{mode === "range" ? "시작 시각" : "시각"}</span>
-            <input
-              type="range"
-              min={0}
-              max={mode === "range" ? MAX_SLOT - 1 : MAX_SLOT}
-              step={1}
-              value={start}
-              aria-valuetext={`${isNextDay(start) ? "익일 " : ""}${formatSlot(start)}`}
-              onChange={(e) => changeStart(Number(e.target.value))}
-            />
-          </label>
-          {mode === "range" && (
-            <label className={styles.sliderRow}>
-              <span className="visually-hidden">종료 시각</span>
+          {mode === "point" ? (
+            <div className={styles.sliderWrap}>
+              <div className={styles.rangeTrack} aria-hidden="true" />
               <input
+                className={`${styles.rangeInput} ${styles.pointInput}`}
                 type="range"
-                min={1}
+                aria-label="시각"
+                min={0}
+                max={MAX_SLOT}
+                step={1}
+                value={start}
+                aria-valuetext={`${isNextDay(start) ? "익일 " : ""}${formatSlot(start)}`}
+                onChange={(e) => changeStart(Number(e.target.value))}
+              />
+            </div>
+          ) : (
+            <div
+              className={`${styles.sliderWrap} ${styles.dualSlider}`}
+              style={{ "--start": start / MAX_SLOT, "--end": end / MAX_SLOT } as CSSProperties}
+              onPointerDown={handleTrackPointerDown}
+            >
+              <div className={styles.rangeTrack} aria-hidden="true">
+                <div className={styles.rangeFill} />
+              </div>
+              <input
+                ref={startSliderRef}
+                className={`${styles.rangeInput} ${activeThumb === "start" ? styles.rangeInputActive : ""}`}
+                type="range"
+                aria-label="시작 시각"
+                min={0}
+                max={MAX_SLOT}
+                step={1}
+                value={start}
+                aria-valuetext={`${isNextDay(start) ? "익일 " : ""}${formatSlot(start)}`}
+                onPointerDown={() => setActiveThumb("start")}
+                onFocus={() => setActiveThumb("start")}
+                onChange={(e) => {
+                  setActiveThumb("start");
+                  changeStart(Number(e.target.value));
+                }}
+              />
+              <input
+                ref={endSliderRef}
+                className={`${styles.rangeInput} ${activeThumb === "end" ? styles.rangeInputActive : ""}`}
+                type="range"
+                aria-label="종료 시각"
+                min={0}
                 max={MAX_SLOT}
                 step={1}
                 value={end}
                 aria-valuetext={`${isNextDay(end) ? "익일 " : ""}${formatSlot(end)}`}
-                onChange={(e) => changeEnd(Number(e.target.value))}
+                onPointerDown={() => setActiveThumb("end")}
+                onFocus={() => setActiveThumb("end")}
+                onChange={(e) => {
+                  setActiveThumb("end");
+                  changeEnd(Number(e.target.value));
+                }}
               />
-            </label>
+            </div>
           )}
           <div className={styles.ticks} aria-hidden="true">
             <span>18:00</span>

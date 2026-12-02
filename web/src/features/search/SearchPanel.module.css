@@ -109,10 +109,112 @@
   font-weight: 600;
 }
 
-.sliderRow input {
-  width: 100%;
-  accent-color: var(--color-primary);
+.sliderWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 28px;
+}
+
+.dualSlider {
+  --start: 0;
+  --end: 1;
   cursor: pointer;
+}
+
+.rangeTrack {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+}
+
+.rangeFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  /* 손잡이 지름(16px)만큼 좌우 여백을 보정해 손잡이 중심과 채움 막대 끝을 맞춘다 */
+  left: calc(var(--start) * (100% - 16px) + 8px);
+  right: calc((1 - var(--end)) * (100% - 16px) + 8px);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+}
+
+.rangeInput {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: none;
+}
+
+.pointInput {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.rangeInputActive {
+  z-index: 3;
+}
+
+.rangeInput:focus-visible {
+  outline: none;
+}
+
+.rangeInput::-webkit-slider-runnable-track {
+  height: 6px;
+  background: transparent;
+}
+
+.rangeInput::-moz-range-track {
+  height: 6px;
+  background: transparent;
+  border: 0;
+}
+
+.rangeInput::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border: 2px solid var(--color-panel);
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  pointer-events: auto;
+  cursor: grab;
+  transition: transform var(--transition);
+}
+
+.rangeInput::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-panel);
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  pointer-events: auto;
+  cursor: grab;
+  transition: transform var(--transition);
+}
+
+.rangeInput::-webkit-slider-thumb:active,
+.rangeInput::-moz-range-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.1);
+}
+
+.rangeInput:focus-visible::-webkit-slider-thumb,
+.rangeInput:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .ticks {

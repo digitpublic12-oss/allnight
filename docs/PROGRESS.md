@@ -1,7 +1,7 @@
 # Allnight — 진행 상황 (PROGRESS.md)
 
 > 규칙: `AGENTS.md` §13 · 상태 구분: **대기 / 진행 중 / 완료 / 차단**  
-> 최종 갱신: 2026-11-05
+> 최종 갱신: 2026-12-02
 
 ## 핸드북 진도표
 
@@ -259,3 +259,12 @@
 - 검증: `tsc --noEmit`·eslint 통과, `next build` 통과(`/manifest.webmanifest` 추가, 기존 12개 경로 그대로)
 - 미검증: 배포 후 Chrome/Android 설치 배너, iOS 홈 화면 추가, Lighthouse PWA 점수, Cloudflare(OpenNext)에서 `/sw.js`·`/offline.html` 서빙
 - 참고: 아이콘은 임시 디자인 (교체하려면 `web/public/icons/` 파일만 바꾸면 됨)
+
+### 12. 시간 구간 듀얼 슬라이더 개선 — 완료
+
+- 승인: 사용자 승인 (2026-12-02, 최소 30분 간격·멈춤 방식·`main` push 배포)
+- 변경 파일: `web/src/features/search/SearchPanel.tsx`, `web/src/features/search/SearchPanel.module.css`
+- 내용:
+  - `시간 구간` 모드에서 위아래 2줄이던 슬라이더를 단일 트랙 위 듀얼 손잡이(시작·종료) 슬라이더로 통합하고 선택 구간 하이라이트 막대 추가
+  - 두 손잡이 모두 `0~26`(18:00~익일 07:00, 30분 단위) 동일 축으로 정렬, 최소 30분 간격에서 멈춤 처리, `익일 07:00`에서 구간 전환 시 `06:30~07:00` 보정, 트랙 빈 곳 클릭 시 가까운 손잡이 이동 및 키보드 포커스 링 적용
+- 검증: `tsc --noEmit`·`eslint`·`next build` 통과, 헤드리스 Chrome(1440px 라이트/다크)에서 드래그·경계 멈춤·트랙 클릭·방향키·검색 결과 갱신 확인
