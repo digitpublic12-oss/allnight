@@ -256,3 +256,13 @@
 - 검증: `tsc --noEmit`·eslint 통과, `next build` 통과(`/manifest.webmanifest` 추가, 기존 12개 경로 그대로)
 - 미검증: 배포 후 Chrome/Android 설치 배너, iOS 홈 화면 추가, Lighthouse PWA 점수, Cloudflare(OpenNext)에서 `/sw.js`·`/offline.html` 서빙
 - 참고: 아이콘은 임시 디자인 (교체하려면 `web/public/icons/` 파일만 바꾸면 됨)
+
+### 12. 모바일 화면 대응 (바텀시트) — 완료 (커밋 후 push·배포 승인 대기)
+
+- 승인: 사용자 요청·결정 (2026-12-02, "A로 진행" — 바텀시트 방식)
+- 내용: 1024px 미만에서 미지원 안내를 없애고 **지도 전체 화면 + 아래 바텀시트(화면 높이 60%)**로 표시. 손잡이 탭/끌기로 접고 펼침(접으면 손잡이만 남고 내용은 숨김·키보드 차단), 핀을 눌러 상세로 가면 자동 펼침. 모바일에서는 지도 확대·축소 버튼을 두지 않음, 핀 범위 맞춤·장소 중심 이동은 시트 위 영역 기준
+- 변경 파일: `AppShell.tsx`/`.module.css`(안내 제거), `SearchPanel.tsx`/`.module.css`(손잡이·시트), `KakaoMap.tsx`/`.module.css`, `TopMenu.module.css`, `AuthModal.module.css`(모달 폭), `HoursEditor.module.css`(구간 줄바꿈), `PlaceDetailPanel`·`SubmissionPanel`·`MySubmissionsPanel` `.module.css`(`height:100%` → `flex:1`, 손잡이 때문에 넘치지 않게)
+- 문서: `DESIGN.md` §4, `AGENTS.md` §2·§11, `pages/01` §4.3, `pages/12` §2.6, `CLAUDE.md` 한 줄. **PRD.md·SITEMAP.md·TEST.md의 "모바일 범위 밖/미지원" 문구는 아직 그대로** (승인 후 정정)
+- 검증: `tsc --noEmit`·eslint·`next build` 통과. 헤드리스 Edge 500px(최소 창 너비 제한으로 390px은 측정 불가)에서 검색·제보 화면 레이아웃 확인
+- 사용자 확인 (2026-12-02): 엣지 개발자 도구 기기 모드에서 "문제 없음" (로컬 `web/.env.local`은 `.env.production`의 공개값으로 새로 만듦, Git 제외)
+- 미검증: 실제 휴대폰 기기, 카카오 지도 로고가 시트에 가려지는 문제(약관 확인 필요), 관리자 화면(데스크톱 전용 그대로)

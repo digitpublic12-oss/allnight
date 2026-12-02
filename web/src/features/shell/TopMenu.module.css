@@ -50,3 +50,14 @@
 .dropdown button:hover {
   background: var(--color-primary-soft);
 }
+
+@media (max-width: 1023px) {
+  .menu {
+    top: var(--space-3);
+    right: var(--space-3);
+  }
+
+  .dropdown {
+    max-width: calc(100vw - 24px);
+  }
+}

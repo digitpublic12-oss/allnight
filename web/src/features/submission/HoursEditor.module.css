@@ -100,3 +100,9 @@
   font-size: var(--text-xs);
   color: #dc2626;
 }
+
+@media (max-width: 1023px) {
+  .interval {
+    flex-wrap: wrap;
+  }
+}

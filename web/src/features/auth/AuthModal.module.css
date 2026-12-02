@@ -14,7 +14,7 @@
 }
 
 .box {
-  width: 380px;
+  width: min(380px, calc(100vw - 32px));
   padding: var(--space-6);
 }
 

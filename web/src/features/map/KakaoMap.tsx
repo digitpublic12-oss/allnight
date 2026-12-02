@@ -18,6 +18,19 @@ import styles from "./KakaoMap.module.css";
 // 핀이 패널 아래에 숨지 않도록 왼쪽 여백을 패널 너비 + 여유만큼 둔다.
 const PANEL_COVER_PX = 400 + 32;
 const FIT_PADDING = { top: 72, right: 72, bottom: 72, left: PANEL_COVER_PX + 48 };
+// 모바일(1024px 미만)은 패널 대신 아래 바텀시트(화면 높이의 60%)가 지도를 덮는다 (SearchPanel.module.css와 같은 값)
+const MOBILE_QUERY = "(max-width: 1023px)";
+const SHEET_HEIGHT_RATIO = 0.6;
+
+function isMobile(): boolean {
+  return window.matchMedia(MOBILE_QUERY).matches;
+}
+
+// 핀이 가려지지 않도록 지도 위에 남는 영역 기준 여백
+function fitPadding() {
+  if (!isMobile()) return FIT_PADDING;
+  return { top: 72, right: 32, bottom: Math.round(window.innerHeight * SHEET_HEIGHT_RATIO) + 32, left: 32 };
+}
 const SEOUL_CITY_HALL = { lat: 37.5665, lng: 126.978 };
 const DEFAULT_LEVEL = 8;
 const FOCUS_LEVEL = 4;
@@ -54,8 +67,9 @@ export default function KakaoMap() {
           center: new maps.LatLng(SEOUL_CITY_HALL.lat, SEOUL_CITY_HALL.lng),
           level: DEFAULT_LEVEL,
         });
-        // 오른쪽 위는 [장소 제보]·[로그인] 메뉴가 차지하므로 확대·축소 버튼은 오른쪽 아래에 둔다
-        map.addControl(new maps.ZoomControl(), maps.ControlPosition.BOTTOMRIGHT);
+        // 오른쪽 위는 [장소 제보]·[로그인] 메뉴가 차지하므로 확대·축소 버튼은 오른쪽 아래에 둔다.
+        // 모바일은 바텀시트가 가리고 두 손가락 확대가 가능하므로 버튼을 두지 않는다.
+        if (!isMobile()) map.addControl(new maps.ZoomControl(), maps.ControlPosition.BOTTOMRIGHT);
         sdkRef.current = maps;
         mapRef.current = map;
         setStatus("ready");
@@ -97,7 +111,7 @@ export default function KakaoMap() {
       map.setLevel(FOCUS_LEVEL);
       centerBesidePanel(maps, map, withCoords[0]);
     } else {
-      const { top, right, bottom, left } = FIT_PADDING;
+      const { top, right, bottom, left } = fitPadding();
       map.setBounds(bounds, top, right, bottom, left);
     }
   }, [status, places]);
@@ -177,8 +191,9 @@ export default function KakaoMap() {
   );
 }
 
-// 장소를 화면 정가운데가 아니라 "패널을 뺀 보이는 영역"의 가운데에 둔다
+// 장소를 화면 정가운데가 아니라 "패널(모바일은 바텀시트)을 뺀 보이는 영역"의 가운데에 둔다
 function centerBesidePanel(maps: KakaoMaps, map: KakaoMapInstance, place: MapPlace) {
   map.setCenter(new maps.LatLng(place.latitude, place.longitude));
-  map.panBy(-PANEL_COVER_PX / 2, 0);
+  if (isMobile()) map.panBy(0, (window.innerHeight * SHEET_HEIGHT_RATIO) / 2);
+  else map.panBy(-PANEL_COVER_PX / 2, 0);
 }

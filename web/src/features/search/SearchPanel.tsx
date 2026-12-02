@@ -67,6 +67,17 @@ export default function SearchPanel() {
   // 상세·제보 화면은 별도 페이지 이동 없이 같은 패널에서 전환하고 주소만 바꾼다 (SITEMAP.md §1).
   // 주소에서 화면을 읽으므로 브라우저 뒤로/앞으로 가기와 새로고침이 그대로 동작한다.
   const view = viewFromPath(usePathname());
+  // 모바일 바텀시트의 펼침 여부. 데스크톱에서는 손잡이가 없어 항상 펼쳐진 것과 같다.
+  const [sheetOpen, setSheetOpen] = useState(true);
+  const dragStartY = useRef<number | null>(null);
+  const viewKey = view.kind === "search" ? "search" : `${view.kind}:${"placeId" in view ? view.placeId : ""}`;
+
+  // 핀을 눌러 상세 등 다른 화면으로 바뀌면 시트를 펼쳐 내용을 보여 준다
+  const [prevViewKey, setPrevViewKey] = useState(viewKey);
+  if (prevViewKey !== viewKey) {
+    setPrevViewKey(viewKey);
+    setSheetOpen(true);
+  }
 
   useEffect(() => {
     fetchCategories()
@@ -124,7 +135,35 @@ export default function SearchPanel() {
   }
 
   return (
-    <aside className={styles.panel} aria-label="장소 검색">
+    <aside className={`${styles.panel} ${sheetOpen ? "" : styles.collapsed}`} aria-label="장소 검색">
+      {/* 모바일 전용 손잡이: 탭하거나 위·아래로 끌어 시트를 펼치고 접는다 */}
+      <button
+        type="button"
+        className={styles.handle}
+        aria-expanded={sheetOpen}
+        onPointerDown={(e) => {
+          dragStartY.current = e.clientY;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerUp={(e) => {
+          if (dragStartY.current === null) return;
+          const dy = e.clientY - dragStartY.current;
+          dragStartY.current = null;
+          if (dy < -24) setSheetOpen(true);
+          else if (dy > 24) setSheetOpen(false);
+          else setSheetOpen((open) => !open);
+        }}
+        onPointerCancel={() => {
+          dragStartY.current = null;
+        }}
+        onClick={(e) => {
+          // 마우스·터치는 위 포인터 처리에서 끝났고, 키보드(Enter/Space)만 여기서 전환한다
+          if (e.detail === 0) setSheetOpen((open) => !open);
+        }}
+      >
+        <span className={styles.handleBar} aria-hidden="true" />
+        <span>{sheetOpen ? "지도 보기" : "검색·목록 보기"}</span>
+      </button>
       {view.kind === "place" && (
         <PlaceDetailPanel
           key={view.placeId}
