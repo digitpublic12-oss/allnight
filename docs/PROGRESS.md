@@ -282,3 +282,11 @@
 - 백업: 병합 전 `main`(`dd7cb36`)에 태그 `backup-before-mobile-2026-12-02`. 공동 작업자의 듀얼 슬라이더 커밋(`4a29072`) 위에 cherry-pick으로 합침(`PROGRESS.md`만 충돌, 두 기록 보존)
 - 실제 휴대폰 터치 확인 (사용자, 2026-12-02): 문제없음
 - 미검증: 모바일 시트가 카카오 지도 로고를 가리는 것에 대한 카카오 규정 (약관·정책 검색에서 금지 조항은 찾지 못했으나 지도 API 가이드의 로고 항목은 확인하지 못함 → 정식 공개 전 확인), 관리자 화면(데스크톱 전용 그대로)
+
+### 14. Android 앱 아이콘 교체 + 에뮬레이터 확인 — 완료 (미커밋, 2026-12-02)
+
+- 승인: 사용자 요청·결정 (2026-12-02, 초승달 `web/public/icons/icon-512.png`를 앱 아이콘으로 사용). `web/src/app/favicon.ico`는 Next.js 기본 로고·48px 이하라 쓰지 않음
+- 내용: `app/android/app/src/main/res/mipmap-*`의 `ic_launcher`·`ic_launcher_round`(48~192px)·`ic_launcher_foreground`(적응형 전경 108dp 기준 108~432px, 초승달만 투명 배경)를 교체, 적응형 배경색 `#111827`(`values/ic_launcher_background.xml`)
+- 빌드: `npm run sync:prod` 상태로 `gradlew assembleDebug` (운영 주소 `https://allnight.digitpublic12.workers.dev`, cleartext 꺼짐 확인)
+- 검증: 에뮬레이터 `Medium_Phone_API_37.0`에 설치·실행해 지도·핀·바텀시트 정상, 앱 목록에서 초승달 아이콘 표시 확인
+- 미검증: 에뮬레이터에서 로그인·제보 제출·관리자 승인, 웹 탭 아이콘(`favicon.ico`)과 PWA 아이콘 교체(웹 배포 필요)
